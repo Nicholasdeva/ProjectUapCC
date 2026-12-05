@@ -17,10 +17,15 @@
             <a class="sidebar-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
                 <i class="bi bi-box-seam"></i><span>Data Barang</span>
             </a>
-            <a class="sidebar-link" href="#"><i class="bi bi-tags"></i><span>Kategori</span></a>
-            <a class="sidebar-link" href="#"><i class="bi bi-truck"></i><span>Supplier</span></a>
-            <a class="sidebar-link" href="#"><i class="bi bi-arrow-left-right"></i><span>Transaksi Stok</span></a>
-            <a class="sidebar-link" href="#"><i class="bi bi-file-earmark-bar-graph"></i><span>Laporan</span></a>
+            <a class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
+                <i class="bi bi-tags"></i><span>Kategori</span>
+            </a>
+            <a class="sidebar-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">
+                <i class="bi bi-truck"></i><span>Supplier</span>
+            </a>
+            <a class="sidebar-link {{ request()->routeIs('stock-transactions.*') ? 'active' : '' }}" href="{{ route('stock-transactions.index') }}">
+                <i class="bi bi-arrow-left-right"></i><span>Transaksi Stok</span>
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
