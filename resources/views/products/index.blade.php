@@ -9,9 +9,11 @@
             <h1 class="page-title">Data Barang</h1>
             <p class="page-description">Kelola dan pantau seluruh barang inventaris Anda.</p>
         </div>
-        <button class="btn-primary-custom" type="button" data-bs-toggle="modal" data-bs-target="#createProductModal">
-            <i class="bi bi-plus-lg"></i>Tambah Barang
-        </button>
+        @if (auth()->user()?->role === 'admin')
+            <button class="btn-primary-custom" type="button" data-bs-toggle="modal" data-bs-target="#createProductModal">
+                <i class="bi bi-plus-lg"></i>Tambah Barang
+            </button>
+        @endif
     </div>
 
     <section class="panel table-panel" aria-label="Daftar barang inventaris">
@@ -93,34 +95,36 @@
                                     >
                                         <i class="bi bi-eye"></i>
                                     </button>
-                                    <button
-                                        class="action-button"
-                                        type="button"
-                                        aria-label="Edit {{ $product['name'] }}"
-                                        title="Edit"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#editProductModal"
-                                        data-edit-product
-                                        data-update-url="{{ route('products.update', $product['id']) }}"
-                                        data-category-id="{{ $product['category_id'] }}"
-                                        data-supplier-id="{{ $product['supplier_id'] ?? '' }}"
-                                        data-sku="{{ $product['sku'] }}"
-                                        data-name="{{ $product['name'] }}"
-                                        data-unit="{{ $product['unit'] }}"
-                                        data-stock="{{ $product['stock'] }}"
-                                        data-min-stock="{{ $product['min_stock'] }}"
-                                        data-price="{{ $product['purchase_price'] ?? '' }}"
-                                        data-description="{{ $product['description'] ?? '' }}"
-                                    >
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <form method="POST" action="{{ route('products.destroy', $product['id']) }}" class="d-inline" onsubmit="return confirm('Hapus barang {{ $product['name'] }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="action-button delete" type="submit" aria-label="Hapus {{ $product['name'] }}" title="Hapus">
-                                            <i class="bi bi-trash3"></i>
+                                    @if (auth()->user()?->role === 'admin')
+                                        <button
+                                            class="action-button"
+                                            type="button"
+                                            aria-label="Edit {{ $product['name'] }}"
+                                            title="Edit"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editProductModal"
+                                            data-edit-product
+                                            data-update-url="{{ route('products.update', $product['id']) }}"
+                                            data-category-id="{{ $product['category_id'] }}"
+                                            data-supplier-id="{{ $product['supplier_id'] ?? '' }}"
+                                            data-sku="{{ $product['sku'] }}"
+                                            data-name="{{ $product['name'] }}"
+                                            data-unit="{{ $product['unit'] }}"
+                                            data-stock="{{ $product['stock'] }}"
+                                            data-min-stock="{{ $product['min_stock'] }}"
+                                            data-price="{{ $product['purchase_price'] ?? '' }}"
+                                            data-description="{{ $product['description'] ?? '' }}"
+                                        >
+                                            <i class="bi bi-pencil"></i>
                                         </button>
-                                    </form>
+                                        <form method="POST" action="{{ route('products.destroy', $product['id']) }}" class="d-inline" onsubmit="return confirm('Hapus barang {{ $product['name'] }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="action-button delete" type="submit" aria-label="Hapus {{ $product['name'] }}" title="Hapus">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

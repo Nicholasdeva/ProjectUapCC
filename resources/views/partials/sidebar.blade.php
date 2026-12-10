@@ -1,3 +1,11 @@
+@php
+    $currentUser = auth()->user();
+    $initials = $currentUser
+        ? strtoupper(mb_substr($currentUser->name, 0, 2))
+        : 'GU';
+    $isAdmin = $currentUser?->role === 'admin';
+@endphp
+
 <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar" aria-labelledby="sidebarTitle">
     <div class="offcanvas-header d-lg-none">
         <span class="text-white fw-semibold" id="sidebarTitle">Menu navigasi</span>
@@ -17,12 +25,14 @@
             <a class="sidebar-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
                 <i class="bi bi-box-seam"></i><span>Data Barang</span>
             </a>
-            <a class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
-                <i class="bi bi-tags"></i><span>Kategori</span>
-            </a>
-            <a class="sidebar-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">
-                <i class="bi bi-truck"></i><span>Supplier</span>
-            </a>
+            @if ($isAdmin)
+                <a class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
+                    <i class="bi bi-tags"></i><span>Kategori</span>
+                </a>
+                <a class="sidebar-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">
+                    <i class="bi bi-truck"></i><span>Supplier</span>
+                </a>
+            @endif
             <a class="sidebar-link {{ request()->routeIs('stock-transactions.*') ? 'active' : '' }}" href="{{ route('stock-transactions.index') }}">
                 <i class="bi bi-arrow-left-right"></i><span>Transaksi Stok</span>
             </a>
@@ -30,10 +40,10 @@
 
         <div class="sidebar-bottom">
             <div class="sidebar-profile">
-                <span class="avatar">AD</span>
+                <span class="avatar">{{ $initials }}</span>
                 <div>
-                    <div class="profile-name">Administrator</div>
-                    <div class="profile-role">Admin</div>
+                    <div class="profile-name">{{ $currentUser?->name ?? 'Pengguna' }}</div>
+                    <div class="profile-role">{{ ucfirst($currentUser?->role ?? 'petugas') }}</div>
                 </div>
             </div>
         </div>

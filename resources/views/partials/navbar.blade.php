@@ -1,3 +1,10 @@
+@php
+    $currentUser = auth()->user();
+    $initials = $currentUser
+        ? strtoupper(mb_substr($currentUser->name, 0, 2))
+        : 'GU';
+@endphp
+
 <header class="topbar">
     <div class="d-flex align-items-center gap-3">
         <button class="btn btn-link d-lg-none p-0 mobile-menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Buka menu">
@@ -7,15 +14,19 @@
     </div>
 
     <div class="topbar-right">
-        <button class="topbar-icon" type="button" aria-label="Notifikasi">
-            <i class="bi bi-bell"></i><span class="notification-dot"></span>
-        </button>
         <div class="topbar-user">
-            <span class="avatar">AD</span>
+            <span class="avatar">{{ $initials }}</span>
             <div class="profile-info">
-                <div class="profile-name text-dark">Administrator</div>
-                <div class="profile-role">Admin</div>
+                <div class="profile-name text-dark">{{ $currentUser?->name ?? 'Pengguna' }}</div>
+                <div class="profile-role">{{ ucfirst($currentUser?->role ?? 'petugas') }}</div>
             </div>
         </div>
+        <form method="POST" action="{{ route('logout') }}" class="d-inline">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Keluar">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="d-none d-sm-inline">Keluar</span>
+            </button>
+        </form>
     </div>
 </header>

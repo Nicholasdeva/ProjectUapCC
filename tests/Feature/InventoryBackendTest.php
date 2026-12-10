@@ -13,6 +13,13 @@ class InventoryBackendTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->admin()->create());
+    }
+
     public function test_category_crud_and_delete_protection(): void
     {
         $createResponse = $this->postJson('/kategori', [
@@ -90,7 +97,7 @@ class InventoryBackendTest extends TestCase
     {
         $category = Category::query()->create(['name' => 'ATK']);
         $supplier = Supplier::query()->create(['name' => 'CV Paperindo']);
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $createResponse = $this->postJson('/barang', [
             'category_id' => $category->id,
