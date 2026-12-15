@@ -1,58 +1,181 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# InventarisKu — Sistem Informasi Manajemen Inventaris Barang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen inventaris barang berbasis **Laravel 13** yang dikemas dan dijalankan menggunakan **Docker** dan **Docker Compose** untuk memenuhi ketentuan **UAP Praktikum Cloud Computing — Universitas Lampung**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Deskripsi & Tujuan Aplikasi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**InventarisKu** membantu pengelolaan data barang, kategori, supplier, dan pencatatan transaksi stok masuk/keluar secara terstruktur dengan pembagian hak akses berbasis peran (*Role-Based Access Control*):
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Admin**: akses penuh terhadap Dashboard, Data Barang (CRUD), Kategori (CRUD), Supplier (CRUD), dan Transaksi Stok.
+- **Petugas**: akses Dashboard, melihat Data Barang, serta mencatat dan melihat Transaksi Stok (masuk/keluar).
 
-## Learning Laravel
+Tujuan utama aplikasi ini dalam konteks UAP Cloud Computing adalah mendemonstrasikan pengemasan (*containerization*) aplikasi web full-stack beserta database-nya menggunakan Docker sehingga dapat dijalankan secara konsisten di berbagai lingkungan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi yang Digunakan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Backend**: PHP 8.4 (Apache), Laravel Framework 13.17
+- **Frontend**: Blade Template, Bootstrap 5.3, Bootstrap Icons, Tailwind CSS v4, Vite 8
+- **Database**: MySQL 8.0
+- **Containerization**: Docker (Multi-stage build: `node:22-alpine` + `php:8.4-apache`) & Docker Compose (`compose.yaml`)
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Gambaran Struktur Project
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+ProjectUapCC/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/      # Auth, Dashboard, Product, Category, Supplier, StockTransaction
+│   │   ├── Middleware/       # EnsureUserHasRole (admin / petugas)
+│   │   └── Requests/         # Form Request validation
+│   └── Models/               # User, Product, Category, Supplier, StockTransaction
+├── database/
+│   ├── migrations/           # Skema tabel users, categories, suppliers, products, stock_transactions
+│   └── seeders/              # DatabaseSeeder (akun demo & data awal)
+├── docker/
+│   ├── apache-vhost.conf     # Konfigurasi Apache DocumentRoot -> /var/www/html/public
+│   └── entrypoint.sh         # Otomasi permission, APP_KEY, wait MySQL, migrate & seed
+├── resources/
+│   ├── css/                  # Asset CSS (Tailwind v4)
+│   ├── js/                   # Asset JS
+│   └── views/                # Halaman Blade (auth, dashboard, products, categories, suppliers, stock-transactions)
+├── routes/
+│   └── web.php               # Routing web & proteksi middleware auth/role
+├── .dockerignore             # Pengecualian file saat Docker build context
+├── .env.example              # Template konfigurasi environment Laravel
+├── compose.yaml              # Orkestrasi service app (Laravel) & db (MySQL 8.0)
+├── Dockerfile                # Multi-stage Docker image build
+└── README.md                 # Dokumentasi project
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Persyaratan Menjalankan Aplikasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Pastikan perangkat sudah terinstal:
+- **Docker** (Docker Desktop untuk Windows/macOS atau Docker Engine untuk Linux)
+- **Docker Compose** (`docker compose` v2+)
+- **Git** (untuk clone repository)
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Konfigurasi Environment
 
-## Security Vulnerabilities
+Konfigurasi container sudah diatur melalui `compose.yaml` sehingga aplikasi dapat langsung dijalankan tanpa setup manual. Variabel utama yang digunakan:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Variabel | Nilai Default di `compose.yaml` | Keterangan |
+|---|---|---|
+| `APP_URL` | `http://localhost:8000` | URL akses aplikasi |
+| `DB_CONNECTION` | `mysql` | Driver database |
+| `DB_HOST` | `db` | Nama service database di network Docker |
+| `DB_PORT` | `3306` | Port internal MySQL |
+| `DB_DATABASE` | `inventarisku` | Nama database |
+| `DB_USERNAME` | `inventaris_user` | Username database |
+| `DB_PASSWORD` | `inventaris_pass` | Password database |
+| `RUN_SEEDER` | `true` | Menjalankan `DatabaseSeeder` otomatis saat startup |
 
-## License
+Jika ingin menjalankan secara lokal tanpa Docker, salin `.env.example` menjadi `.env` lalu sesuaikan konfigurasi database Anda.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Cara Build & Menjalankan Aplikasi dengan Docker
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/Nicholasdeva/ProjectUapCC.git
+cd ProjectUapCC
+```
+
+### 2. Build Docker Image
+
+Untuk membangun image aplikasi secara terpisah:
+
+```bash
+docker compose build
+```
+
+*(Opsional)* Jika ingin membangun image secara langsung dengan `docker build`:
+
+```bash
+docker build -t inventarisku-app:latest .
+```
+
+### 3. Menjalankan Container
+
+Jalankan seluruh service (`app` dan `db`) di background:
+
+```bash
+docker compose up -d --build
+```
+
+Saat container pertama kali dijalankan, `docker/entrypoint.sh` akan otomatis:
+1. Menyiapkan direktori `storage/` dan `bootstrap/cache/` beserta hak aksesnya.
+2. Membuat file `.env` (dari `.env.example`) dan men-generate `APP_KEY` jika belum tersedia.
+3. Menunggu service MySQL (`db`) siap menerima koneksi.
+4. Menjalankan `php artisan migrate --force`.
+5. Menjalankan `php artisan db:seed --force` (karena `RUN_SEEDER=true`).
+
+### 4. Memeriksa Status & Log Container
+
+```bash
+docker compose ps
+docker compose logs -f app
+```
+
+---
+
+## Cara Mengakses Aplikasi
+
+Setelah kedua container berstatus `running` / `healthy`, buka browser dan akses:
+
+- **URL Aplikasi**: [http://localhost:8000](http://localhost:8000)
+
+---
+
+## Akun Demo
+
+Database seeder otomatis membuat dua akun demo untuk pengujian:
+
+| Role | Username | Password | Hak Akses |
+|---|---|---|---|
+| **Admin** | `admin` | `password` | Akses penuh (Barang, Kategori, Supplier, Transaksi Stok, Dashboard) |
+| **Petugas** | `petugas` | `password` | Dashboard, Lihat Barang, Input & Lihat Transaksi Stok |
+
+---
+
+## Menjalankan Migration dan Seeder Secara Manual
+
+Migration dan seeder sudah berjalan otomatis saat container dimulai. Jika perlu menjalankannya ulang secara manual di dalam container:
+
+```bash
+# Menjalankan migration
+docker compose exec app php artisan migrate --force
+
+# Menjalankan seeder
+docker compose exec app php artisan db:seed --force
+
+# Reset database dan seed ulang (hati-hati: menghapus seluruh data)
+docker compose exec app php artisan migrate:fresh --seed --force
+```
+
+---
+
+## Cara Menghentikan Container
+
+Menghentikan container tanpa menghapus data database:
+
+```bash
+docker compose down
+```
+
+Menghentikan container sekaligus menghapus volume database (`db_data`) dan storage (`app_storage`):
+
+```bash
+docker compose down -v
+```
